@@ -1,1 +1,1 @@
-{ "data": { "tables": [] }, "secrets": ["ADMIN_TOKEN"] }
+{ "data": { "tables": ["character_studio", "chatbot_character", "editorial_banners", "editorial_post", "artwork_folder", "artwork_image"] }, "secrets": ["BAZE_API_KEY"] }

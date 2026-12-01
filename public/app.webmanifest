@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "Clover Chat",
+  "short_name": "Clover Chat",
+  "description": "캐릭터와 첫 만남부터 나만의 이야기를 이어가는 메신저 로맨스.",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f6ec",
+  "theme_color": "#f8f6ec",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

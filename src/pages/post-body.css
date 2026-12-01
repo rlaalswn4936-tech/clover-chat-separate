@@ -1,0 +1,29 @@
+.post-prose { min-width: 0; overflow-wrap: anywhere; word-break: keep-all; font-size: 15px; line-height: 1.8; }
+.post-plain { white-space: pre-wrap; }
+.post-prose > * + * { margin-block-start: 1em; }
+.post-prose > :is(p, ul, ol, blockquote, pre, h2, h3, h4, h5, h6) { max-width: var(--post-measure, 35rem); margin-inline: auto; }
+.post-prose > p:has(img, .post-image-fallback) { max-width: none; }
+.post-prose :is(h2, h3, h4, h5, h6) { color: var(--clover-deep); font-weight: 750; line-height: 1.4; text-wrap: pretty; }
+.post-prose h2 { font: 700 clamp(23px, 3vw, 30px)/1.4 var(--story-serif); }
+.post-prose h3 { font-size: 20px; }
+.post-prose ul { list-style: disc; padding-inline-start: 1.6em; }
+.post-prose ol { list-style: decimal; padding-inline-start: 1.6em; }
+.post-prose blockquote { border-inline-start: 3px solid var(--field-edge); border-radius: 0 10px 10px 0; background: var(--mist); padding: .6em 1em; }
+.post-prose pre { white-space: pre-wrap; background: var(--mist); padding: .65em; border-radius: 8px; }
+.post-prose hr { border-color: var(--edge); }
+.post-prose a { color: var(--clover); font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
+.post-prose a:has(img, .post-image-fallback) { display: block; width: fit-content; max-width: 100%; margin-inline: auto; border-radius: 10px; }
+.post-prose a:has(img):hover img { outline: 2px solid var(--clover); }
+.post-prose img { display: block; max-inline-size: 100%; block-size: auto; border-radius: 10px; }
+.post-image-fallback { display: block; padding: .7em 1em; border: 1px dashed var(--field-edge); border-radius: 10px; background: var(--mist); }
+.post-edit-grid { display: grid; gap: 12px; }
+.post-edit-grid > * { min-width: 0; align-content: start; }
+.post-source { width: 100%; min-height: 13rem; padding: 10px 12px; resize: vertical; border: 1px solid var(--field-edge); border-radius: 10px; background: white; font-size: 16px; line-height: 1.65; }
+.post-format { display: flex; width: fit-content; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
+.post-format input { accent-color: var(--clover); }
+.post-preview { padding: 14px; border: 1px solid var(--edge); border-radius: 12px; background: var(--paper); }
+.post-preview-label { margin-bottom: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--edge); color: var(--clover); font-size: 14px; font-weight: 750; }
+.post-editor-tools button[aria-pressed='true'] { background: var(--clover); color: white; }
+@media (min-width: 1050px) {
+  .post-edit-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

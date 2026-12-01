@@ -1,0 +1,13 @@
+export const artworkPrefix = '/api/artwork/';
+export const artworkIdPattern = '[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}';
+const artworkId = new RegExp(`^${artworkIdPattern}$`);
+export const isArtworkId = (value: unknown): value is string => typeof value === 'string' && artworkId.test(value);
+export const artworkAddress = (id: string) => `${artworkPrefix}${id}`;
+export const isArtworkAddress = (value: string) => value.startsWith(artworkPrefix) && isArtworkId(value.slice(artworkPrefix.length));
+export const maxArtworkBytes = 5 * 1024 * 1024;
+export const maxArtwork = 160;
+export const maxArtworkFolders = 32;
+export type ArtworkFolder = { id: string; label: string };
+export type ArtworkItem = { id: string; label: string; folderId: string | null };
+export type ArtworkLibrary = { folders: ArtworkFolder[]; images: ArtworkItem[] };
+export type ArtworkUse = { label: string; tab: 'cover' | 'character' | 'editorial' | 'assets' };

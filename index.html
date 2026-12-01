@@ -2,15 +2,18 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>BAZE 템플릿</title>
-    <meta name="description" content="" />
-    <meta property="og:title" content="BAZE 템플릿" />
-    <meta property="og:description" content="" />
-    <meta property="og:image" content="/og.jpg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Clover Chat · 우산 아래</title>
+    <meta name="description" content="캐릭터와 첫 만남부터 나만의 이야기를 이어가는 메신저 로맨스." />
+    <meta property="og:title" content="Clover Chat · 우산 아래" />
+    <meta property="og:description" content="캐릭터와 첫 만남부터 나만의 이야기를 이어가는 메신저 로맨스." />
+    <meta name="theme-color" content="#f8f6ec" />
+    <link rel="manifest" href="/app.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="icon" type="image/svg+xml" href="/umbrella-icon.svg" />
     <!-- Body face: Pretendard Variable, always. -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" media="print" onload="this.media='all'" />
     <!--
       Second family (display / serif), exactly one per template. Two ways:
 
@@ -32,9 +35,92 @@
     -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" media="print" onload="this.media='all'" />
+    <style>
+      #page-buffer { position: fixed; z-index: 100; inset-inline-end: 12px; inset-block-start: max(12px, env(safe-area-inset-top)); max-width: min(325px, calc(100% - 24px)); box-sizing: border-box; padding: 11px 15px; background: #f8faf3; color: #184b38; border: 1px solid #d0ddd0; border-radius: 14px; box-shadow: 0 6px 25px #184b3826; font: .95rem/1.7 Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; word-break: keep-all; }
+      #page-buffer[hidden], #page-buffer [hidden] { display: none; }
+      .page-buffer-line, .page-buffer-actions { display: flex; align-items: center; gap: 10px; }
+      .page-buffer-actions { flex-wrap: wrap; column-gap: 16px; row-gap: 0; }
+      #page-buffer p { margin: 0; }
+      #page-buffer :is(a, button) { display: inline-flex; min-height: 44px; align-items: center; font: inherit; font-weight: 700; color: inherit; text-decoration: underline; }
+      #page-buffer button { border: 0; padding: 0; background: transparent; cursor: pointer; }
+      #page-buffer :is(a, button):focus-visible { outline: 2px solid #184b38; outline-offset: 2px; }
+      .page-buffer-spinner { display: inline-block; flex: 0 0 auto; width: 16px; height: 16px; border: 2px solid #d0ddd0; border-top-color: #184b38; border-radius: 50%; animation: page-buffer-spin .8s linear 6; }
+      @keyframes page-buffer-spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .page-buffer-spinner { animation: none; } }
+    </style>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <aside id="page-buffer" aria-label="화면 열기 안내" hidden>
+      <div class="page-buffer-line">
+        <span class="page-buffer-spinner" id="page-buffer-spinner" aria-hidden="true"></span>
+        <p id="page-buffer-status" role="status">화면을 불러오는 중이에요…</p>
+      </div>
+      <div class="page-buffer-actions" id="page-buffer-actions" hidden>
+        <button id="page-buffer-retry" type="button">다시 열기</button>
+        <a id="page-buffer-home" href="/" data-page-load hidden>표지로 돌아가기</a>
+        <button id="page-buffer-dismiss" type="button" hidden>닫기</button>
+      </div>
+    </aside>
+    <noscript><p>Clover Chat을 열려면 브라우저에서 자바스크립트를 허용해 주세요.</p></noscript>
+    <script>
+      (() => {
+        const popup = document.getElementById('page-buffer');
+        const status = document.getElementById('page-buffer-status');
+        const spinner = document.getElementById('page-buffer-spinner');
+        const actions = document.getElementById('page-buffer-actions');
+        const retry = document.getElementById('page-buffer-retry');
+        const home = document.getElementById('page-buffer-home');
+        const dismiss = document.getElementById('page-buffer-dismiss');
+        const root = document.getElementById('root');
+        let showTimer, retryTimer;
+        let destination = location.href;
+        function hide() {
+          clearTimeout(showTimer);
+          clearTimeout(retryTimer);
+          popup.hidden = true;
+        }
+        function failed() {
+          clearTimeout(showTimer);
+          clearTimeout(retryTimer);
+          popup.hidden = false;
+          status.textContent = '아직 화면을 열지 못했어요. 다시 열어 주세요.';
+          spinner.hidden = true;
+          actions.hidden = false;
+          home.hidden = location.pathname === '/';
+          dismiss.hidden = !root.childElementCount;
+        }
+        function start(target, navigating = false) {
+          hide();
+          destination = target;
+          actions.hidden = true;
+          spinner.hidden = false;
+          status.textContent = '화면을 불러오는 중이에요…';
+          showTimer = setTimeout(() => { popup.hidden = false; }, navigating ? 600 : 200);
+          retryTimer = setTimeout(() => {
+            if (!navigating && root.childElementCount) hide();
+            else failed();
+          }, 7000);
+        }
+        window.addEventListener('story-page-ready', hide);
+        window.addEventListener('story-page-error', () => { destination = location.href; failed(); });
+        window.addEventListener('story-page-load', event => start(event.detail, true));
+        window.addEventListener('pageshow', event => { if (event.persisted && root.childElementCount) hide(); });
+        retry.addEventListener('click', () => {
+          if (destination === location.href) location.reload();
+          else location.assign(destination);
+        });
+        dismiss.addEventListener('click', hide);
+        document.addEventListener('click', event => {
+          const link = event.target.closest?.('a[data-page-load]');
+          if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          start(link.href, true);
+        });
+        start(location.href);
+        window.addEventListener('error', event => { if (event.target?.id === 'app-entry') failed(); }, true);
+      })();
+    </script>
+    <script type="module" id="app-entry" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -4,6 +4,11 @@ import { inquiryStatus, settings } from "../src/content";
 import { canMove } from "../src/lib/status";
 import { type Bindings, bad, clean, describeError, ownerOnly, rateLimited } from "./lib";
 import { mountSettings } from "./settings";
+import { story } from "./story";
+import { studio } from "./character";
+import { vault } from "./vault";
+import { editorial, editorialStudio } from "./editorial";
+import { artwork, artworkStudio } from "./artwork";
 
 const app = new Hono<{ Bindings: Bindings }>().basePath("/api");
 
@@ -14,6 +19,14 @@ app.use("*", async (c, next) => {
 });
 
 app.get("/health", c => c.json({ ok: true }));
+// Chat replies, creator settings and private encrypted backups are independent routes.
+app.route("/story", story);
+app.route("/studio", studio);
+app.route("/editorial", editorial);
+app.route("/studio/editorial", editorialStudio);
+app.route("/artwork", artwork);
+app.route("/studio/artwork", artworkStudio);
+app.route("/vault", vault);
 
 app.get("/admin/summary", ownerOnly, c => c.json({ ok: true }));
 

@@ -1,0 +1,20 @@
+.account-view .account-sheet { width: min(100%, 620px); margin-inline: auto; display: grid; gap: 14px; align-content: start; }
+.account-sheet p, .account-images p, .account-sync { word-break: keep-all; line-height: 1.7; }
+.account-email { overflow-wrap: anywhere; word-break: normal; }
+.account-migration { border-inline-start: 4px solid var(--clover, #315845); }
+.account-migration progress { width: 100%; accent-color: var(--clover, #315845); }
+.account-restore summary, .account-images summary { cursor: pointer; font-weight: 650; }
+.account-restore form { margin-block-start: 12px; }
+.account-images h2 { display: flex; align-items: center; gap: 7px; }
+.account-image-preview { display: block; max-width: 100%; height: auto; max-height: 190px; object-fit: contain; object-position: left; border-radius: 9px; }
+.account-public-images { padding-inline-start: 18px; margin-block-start: 4px; overflow-wrap: anywhere; }
+.account-sync { margin: 0; padding: 6px 12px; font-size: .8rem; color: #3c5a48; background: #edf4e9; }
+.account-sync-error { color: #833c41; background: #fff2ed; }
+.account-sync .studio-secondary { margin: 3px 4px; }
+.account-shelf-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.account-view :is(button, a, summary), .account-images :is(button, a, summary) { touch-action: manipulation; }
+.account-sheet h1, .account-sheet h2 { text-wrap: balance; }
+.account-password { display: flex; align-items: stretch; gap: 8px; }
+.account-password input { min-width: 0; flex: 1; }
+.account-password button { flex: 0 0 44px; min-height: 44px; display: grid; place-items: center; padding: 0; }
+.account-password button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
