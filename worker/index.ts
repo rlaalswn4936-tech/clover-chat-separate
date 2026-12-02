@@ -1,4 +1,5 @@
 // /api 는 여기서, 나머지 화면은 정적 파일(ASSETS)이 처리한다.
+import { HTTPException } from "hono/http-exception";
 import { Hono } from "hono";
 import { inquiryStatus, settings } from "../src/content";
 import { canMove } from "../src/lib/status";
@@ -6,9 +7,12 @@ import { type Bindings, bad, clean, describeError, ownerOnly, rateLimited } from
 import { mountSettings } from "./settings";
 import { story } from "./story";
 import { studio } from "./character";
+import { creatorAdmin } from "./admin";
 import { vault } from "./vault";
 import { editorial, editorialStudio } from "./editorial";
 import { artwork, artworkStudio } from "./artwork";
+import { home, homeStudio } from "./home";
+import { safety } from "./safety";
 
 const app = new Hono<{ Bindings: Bindings }>().basePath("/api");
 
@@ -21,11 +25,15 @@ app.use("*", async (c, next) => {
 app.get("/health", c => c.json({ ok: true }));
 // Chat replies, creator settings and private encrypted backups are independent routes.
 app.route("/story", story);
+app.route("/studio/admin", creatorAdmin);
 app.route("/studio", studio);
 app.route("/editorial", editorial);
 app.route("/studio/editorial", editorialStudio);
 app.route("/artwork", artwork);
 app.route("/studio/artwork", artworkStudio);
+app.route("/home", home);
+app.route("/studio/home", homeStudio);
+app.route("/studio/safety", safety);
 app.route("/vault", vault);
 
 app.get("/admin/summary", ownerOnly, c => c.json({ ok: true }));
@@ -64,6 +72,7 @@ app.patch("/admin/inquiries/:id", ownerOnly, async c => {
 
 app.notFound(c => c.json({ error: "not found" }, 404));
 app.onError((err, c) => {
+  if (err instanceof HTTPException && err.status === 413) return c.json({ error: "보내려는 내용이 너무 커요. 크기를 줄여 다시 시도해 주세요." }, 413);
   console.error(`[api] ${c.req.method} ${c.req.path} 500\n${describeError(err)}`);
   return c.json({ error: "잠시 뒤 다시 시도해 주세요" }, 500);
 });

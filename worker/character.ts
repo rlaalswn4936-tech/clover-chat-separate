@@ -3,12 +3,13 @@ import { bodyLimit } from 'hono/body-limit';
 import { defaultCharacter, defaultCharacterId, defaultCharacterName, defaultDisplay, imageAddress, isCharacterId, maxAssets, maxCharacterName, maxExtraCharacters, type CharacterConfig, type SceneArtwork, type StoryAsset } from '../src/story';
 import { displayImage } from '../src/clover-images';
 import type { Bindings } from './lib';
+import { recordHistory, describeCharacterChange } from './history';
 import { accountCreator } from './account';
 import { imageReferences, imagesPresent, missingArtwork } from './artwork-references';
 import { isArtworkAddress } from '../src/artwork';
 
 export const defaultPrompt = '';
-const defaultConfig: CharacterConfig = { ...defaultCharacter, prompt: defaultPrompt, assets: [] };
+export const defaultConfig: CharacterConfig = { ...defaultCharacter, prompt: defaultPrompt, assets: [] };
 
 export function object(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
@@ -28,7 +29,7 @@ function displayFrom(value: unknown) {
   if (coverImage && bannerImage && coverAlt && bannerLabel && bannerTitle) return { coverImage, coverAlt, bannerImage, bannerLabel, bannerTitle };
 }
 
-function configFrom(value: unknown, id = defaultCharacterId): CharacterConfig | undefined {
+export function configFrom(value: unknown, id = defaultCharacterId): CharacterConfig | undefined {
   const input = object(value);
   const opening = object(input?.opening);
   const scene = text(opening?.scene, 400), dialogue = text(opening?.dialogue, 400);
@@ -63,7 +64,7 @@ function configFrom(value: unknown, id = defaultCharacterId): CharacterConfig | 
   return { id, name, opening: { scene, dialogue }, prompt, avatar, assets, display, sceneArtwork };
 }
 
-function characterImageReferences(config: CharacterConfig) {
+export function characterImageReferences(config: CharacterConfig) {
   return imageReferences(config.avatar, config.sceneArtwork?.background?.url ?? '', config.sceneArtwork?.standing?.url ?? '', ...config.assets.map(item => item.url), ...(config.id === defaultCharacterId ? [config.display.coverImage, config.display.bannerImage] : []));
 }
 
@@ -86,9 +87,9 @@ export function publicCharacter({ id, name, opening, avatar, display, sceneArtwo
 export async function listCharacters(db: D1Database) {
   const [first, rows] = await Promise.all([
     readCharacter(db),
-    db.prepare(`SELECT id, json_extract(config, '$.name') AS name, json_extract(config, '$.avatar') AS avatar FROM chatbot_character ORDER BY created_at, id LIMIT ?`).bind(maxExtraCharacters).all<{ id: string; name: string; avatar: string }>(),
+    db.prepare(`SELECT id, json_extract(config, '$.name') AS name, json_extract(config, '$.avatar') AS avatar, substr(json_extract(config, '$.opening.dialogue'), 1, 80) AS intro FROM chatbot_character ORDER BY created_at, id LIMIT ?`).bind(maxExtraCharacters).all<{ id: string; name: string; avatar: string; intro: string | null }>(),
   ]);
-  return [{ id: first.id, name: first.name, avatar: first.avatar }, ...rows.results.map(item => ({ ...item, avatar: typeof item.avatar === 'string' ? displayImage(item.avatar) : '' }))];
+  return [{ id: first.id, name: first.name, avatar: first.avatar, intro: first.opening.dialogue.slice(0, 80) }, ...rows.results.map(item => ({ ...item, intro: item.intro ?? '', avatar: typeof item.avatar === 'string' ? displayImage(item.avatar) : '' }))];
 }
 
 export const requireCreator: MiddlewareHandler<{ Bindings: Bindings }> = async (c, next) => {
@@ -111,7 +112,9 @@ studio.put('/character', requireCreator, bodyLimit({ maxSize: 65_536 }), async c
   const db = c.env.DB;
   // The older fallback banner no longer participates after the editable banner collection exists.
   if (isArtworkAddress(config.display.bannerImage) && await db.prepare('SELECT 1 FROM editorial_banners WHERE id = 1').first()) config.display = { ...config.display, bannerImage: defaultDisplay.bannerImage };
+  const previous = await readCharacter(db);
   const result = await db.prepare(`INSERT INTO character_studio (id, config) SELECT 1, ? WHERE ${imagesPresent} ON CONFLICT(id) DO UPDATE SET config = excluded.config`).bind(JSON.stringify(config), characterImageReferences(config)).run();
+  if (result.meta.changes) await recordHistory(db, 'character', defaultCharacterId, `캐릭터: ${previous.name}`, describeCharacterChange(previous, config), previous);
   return result.meta.changes ? c.json(config) : c.json({ error: missingArtwork }, 409);
 });
 
@@ -135,7 +138,27 @@ studio.put('/characters/:id', requireCreator, bodyLimit({ maxSize: 65_536 }), as
   if (!isCharacterId(id) || id === defaultCharacterId) return c.json({ error: '이 캐릭터를 찾을 수 없어요.' }, 404);
   const config = configFrom(await c.req.json<unknown>().catch(() => null), id);
   if (!config) return c.json({ error: '캐릭터 이름과 필수 항목, 이미지 주소를 확인해 주세요.' }, 400);
+  const previous = await findCharacter(c.env.DB, id);
   const result = await c.env.DB.prepare(`UPDATE chatbot_character SET config = ? WHERE id = ? AND ${imagesPresent}`).bind(JSON.stringify(config), id, characterImageReferences(config)).run();
-  if (result.meta.changes) return c.json(config);
+  if (result.meta.changes) {
+    if (previous) await recordHistory(c.env.DB, 'character', id, `캐릭터: ${previous.name}`, describeCharacterChange(previous, config), previous);
+    return c.json(config);
+  }
   return await findCharacter(c.env.DB, id) ? c.json({ error: missingArtwork }, 409) : c.json({ error: '이 캐릭터를 찾을 수 없어요.' }, 404);
+});
+
+studio.delete('/characters/:id', requireCreator, async c => {
+  const id = c.req.param('id');
+  if (!isCharacterId(id) || id === defaultCharacterId) return c.json({ error: '이 캐릭터는 삭제할 수 없어요.' }, 404);
+  const db = c.env.DB;
+  if (!await findCharacter(db, id)) return c.json({ error: '이 캐릭터를 찾을 수 없어요.' }, 404);
+  const row = await db.prepare('SELECT revision, items FROM editorial_banners WHERE id = 1').first<{ revision: string; items: string }>();
+  const statements = [db.prepare('DELETE FROM chatbot_character WHERE id = ?').bind(id)];
+  if (row) {
+    // Banners keep their post link; only the link to the removed character is cleared.
+    const items = (JSON.parse(row.items) as { characterId?: string | null }[]).map(item => item.characterId === id ? { ...item, characterId: null } : item);
+    statements.push(db.prepare('UPDATE editorial_banners SET revision = ?, items = ? WHERE id = 1').bind(crypto.randomUUID(), JSON.stringify(items)));
+  }
+  await db.batch(statements);
+  return c.json({ ok: true });
 });

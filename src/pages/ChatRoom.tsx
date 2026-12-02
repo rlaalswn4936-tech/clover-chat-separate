@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { BookOpen, ChevronDown, ChevronLeft, CloudRain, Clover, GalleryHorizontal, MessageCircle, Send, Sparkles } from 'lucide-react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { defaultCharacterId, defaultReplyModel, emptyOpening, isReplyModel, maxMessage, maxTurns, replyModels, type ReplyModel, type StoryOpening, type StoryReply, type StoryTurn } from '../story';
@@ -253,7 +253,7 @@ function RoomConversation({ initial }: { initial: Room }) {
       <div className="reply-model-picker">
         <Sparkles className="reply-model-icon" size={13} aria-hidden="true" />
         <select aria-label="대화 모델" name="reply-model" translate="no" value={model} disabled={Boolean(pending)} onChange={e => selectModel(e.target.value)}>
-          {Object.entries(replyModels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          {Object.entries(replyModels).map(([id, label], index, all) => <Fragment key={id}>{index > 0 && all[index - 1][0].split('-')[0] !== id.split('-')[0] && <option disabled>──────────</option>}<option value={id}>{label}</option></Fragment>)}
         </select>
         <ChevronDown className="reply-model-arrow" size={13} aria-hidden="true" />
       </div>

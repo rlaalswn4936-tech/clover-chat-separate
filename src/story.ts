@@ -13,7 +13,8 @@ export const replyModels = {
   'claude-opus-5': 'Claude Opus 5',
 } as const;
 export type ReplyModel = keyof typeof replyModels;
-export const defaultReplyModel = 'claude-opus-5-5' satisfies ReplyModel;
+export const defaultReplyModel = 'gemini-4-argon' satisfies ReplyModel;
+export const memoryReplyModel = 'claude-opus-5-5' satisfies ReplyModel;
 // Keep the old export available to preview tabs still holding an older chat module.
 export const modelName = replyModels[defaultReplyModel];
 export function isReplyModel(value: unknown): value is ReplyModel {
@@ -25,10 +26,10 @@ export const maxStoryParts = 11;
 export const maxNarration = 1600;
 export const maxDialogue = 800;
 
-export const defaultAvatar = '/jucheonmyeong-profile.webp';
-export const defaultArtwork = '/jucheonmyeong-cover.webp';
+export const defaultAvatar = '/images/jucheonmyeong-avatar.webp';
+export const defaultArtwork = '/images/winter-cover.webp';
 export const defaultDisplay = {
-  coverImage: defaultArtwork, coverAlt: '파도가 부서지는 바다를 등지고 서 있는 주천명',
+  coverImage: defaultArtwork, coverAlt: '겨울 표지 일러스트',
   bannerImage: defaultArtwork, bannerLabel: '첫 번째 이야기', bannerTitle: '비 오는 저녁',
 };
 export const maxAssets = 12;
@@ -50,7 +51,7 @@ export const emptyOpening: StoryOpening = { scene: '', dialogue: '' };
 export function storyParts(reply: StoryOpening): StoryPart[] {
   return reply.parts ?? ([{ kind: 'dialogue', text: reply.dialogue }, { kind: 'scene', text: reply.scene }] as StoryPart[]).filter(part => part.text);
 }
-export type CharacterCard = { id: string; name: string; avatar: string };
+export type CharacterCard = { id: string; name: string; avatar: string; intro?: string };
 export type PublicCharacter = CharacterCard & { opening: StoryOpening; display: typeof defaultDisplay; sceneArtwork?: SceneArtwork };
 export type CharacterConfig = PublicCharacter & { prompt: string; assets: StoryAsset[] };
 export const defaultCharacter: PublicCharacter = { id: defaultCharacterId, name: defaultCharacterName, opening, avatar: defaultAvatar, display: defaultDisplay };

@@ -1,12 +1,12 @@
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { accountMember } from './account';
-import { defaultCharacterId, defaultReplyModel, isCharacterId, isReplyModel, maxDialogue, maxMessage, maxNarration, maxStoryParts, maxTurns, replyModels, storyParts, type StoryPart, type StoryReply } from '../src/story';
+import { defaultCharacterId, defaultReplyModel, memoryReplyModel, isCharacterId, isReplyModel, maxDialogue, maxMessage, maxNarration, maxStoryParts, maxTurns, replyModels, storyParts, type StoryPart, type StoryReply } from '../src/story';
 import { findCharacter, listCharacters, object, publicCharacter, readCharacter, text } from './character';
 import { rateLimited, type Bindings } from './lib';
 import { autoLongLimit, manualLongLimit, memoryInterval, noteLimit, playerProfileLimit, recentMemoryLimit, shortLimit } from '../src/room-context';
 
-const memoryModel = defaultReplyModel;
+const memoryModel = memoryReplyModel;
 const keyHelp = '앱 전용 AI 키를 보안 설정에서 확인한 뒤 다시 보내 주세요.';
 const retry = 'AI 답장을 받지 못했어요. 다시 보내 주세요. 계속되면 AI 연결 상태를 확인해 주세요.';
 const replyBudget = 42_000;

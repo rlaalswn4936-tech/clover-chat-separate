@@ -27,7 +27,7 @@ export const routes: RouteObject[] = [
       { path: "notices", lazy: () => import("./pages/Notices").then(({ NoticeList: Component }) => ({ Component })) },
       { path: "notices/:postId", lazy: () => import("./pages/Notices").then(({ NoticePost: Component }) => ({ Component })) },
       { path: "studio", lazy: () => import("./pages/Studio").then(({ default: Component }) => ({ Component })), handle: { owner: true } },
-      { path: "*", element: <Home /> },
+      { path: "*", lazy: () => import("./pages/NotFound").then(({ default: Component }) => ({ Component })) },
     ],
   },
 ];

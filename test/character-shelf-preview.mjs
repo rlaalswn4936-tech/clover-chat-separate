@@ -171,7 +171,7 @@ try {
   await page.getByLabel('장면 배경 주소', { exact: true }).fill(`/api/artwork/${managed}`);
   await page.getByLabel('장면 배경 설명', { exact: true }).fill('제작자 장면 배경');
   await page.getByRole('button', { name: '기본 스탠딩 지정' }).click();
-  await page.getByLabel('기본 스탠딩 주소', { exact: true }).fill('/jucheonmyeong-cover.webp');
+  await page.getByLabel('기본 스탠딩 주소', { exact: true }).fill('/images/winter-cover.webp');
   await page.getByLabel('기본 스탠딩 설명', { exact: true }).fill('기본 자세');
   await page.getByRole('button', { name: '이미지 추가', exact: true }).click();
   await page.locator('[name="asset-0-use"]').selectOption('standing');

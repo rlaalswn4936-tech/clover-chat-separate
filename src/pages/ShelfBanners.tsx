@@ -15,7 +15,8 @@ function shift(slide: Slide, count: number, direction: 1 | -1): Slide {
 }
 
 function BannerCard({ banner, inactive, onClick }: { banner: Banner; inactive: boolean; onClick: (event: MouseEvent) => void }) {
-  const artwork = <><StoryArtwork key={banner.image} src={banner.image} alt="" /><div className="banner-caption"><span><CloudRain size={14} aria-hidden="true" /> {banner.label}</span><h2>{banner.title}</h2>{banner.postId && <span className="banner-open">{banner.characterId ? '소개와 채팅 보기' : '포스트 읽기'} <ChevronRight size={14} aria-hidden="true" /></span>}</div></>;
+  const artwork = <><StoryArtwork key={banner.image} src={banner.image} alt="" /><div className="banner-caption"><span><CloudRain size={14} aria-hidden="true" /> {banner.label}</span><h2>{banner.title}</h2>{banner.link && !banner.postId && <span className="banner-open">링크 열기 <ChevronRight size={14} aria-hidden="true" /></span>}{banner.postId && <span className="banner-open">{banner.characterId ? '소개와 채팅 보기' : '포스트 읽기'} <ChevronRight size={14} aria-hidden="true" /></span>}</div></>;
+  if (banner.link && !banner.postId && !inactive) return <a className="inbox-episode banner-card" href={banner.link} target="_blank" rel="noopener noreferrer" onClick={onClick}>{artwork}</a>;
   return banner.postId && !inactive ? <Link className="inbox-episode banner-card" to={banner.characterId ? folderAddress(banner.characterId) : postAddress(banner.postId)} onClick={onClick}>{artwork}</Link> : <div className="inbox-episode banner-card">{artwork}</div>;
 }
 
@@ -85,9 +86,10 @@ function BannerSlider({ banners }: { banners: Banner[] }) {
   </section>;
 }
 
-export function ShelfBanners() {
+export function ShelfBanners({ limit }: { limit?: number } = {}) {
   const { data, error, retry } = useEditorialRead<Banner[]>('banners');
   if (error) return <div className="room-empty" role="status">배너를 불러오지 못했어요. <button className="studio-secondary" type="button" onClick={retry}>다시 불러오기</button></div>;
   if (!data) return <div className="inbox-episode banner-placeholder" role="status">배너를 불러오는 중…</div>;
-  return data.length ? <BannerSlider banners={data} /> : null;
+  const shown = limit ? data.slice(0, limit) : data;
+  return shown.length ? <BannerSlider banners={shown} /> : null;
 }

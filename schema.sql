@@ -54,6 +54,11 @@ CREATE TABLE IF NOT EXISTS artwork_folder (
   id TEXT PRIMARY KEY,
   label TEXT NOT NULL UNIQUE
 );
+-- Optional parent of a folder (one level of subfolders). Kept apart so the existing folder table is untouched.
+CREATE TABLE IF NOT EXISTS artwork_folder_parent (
+  folder_id TEXT PRIMARY KEY,
+  parent_id TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS artwork_image (
   id TEXT PRIMARY KEY,
   label TEXT NOT NULL,
@@ -118,4 +123,39 @@ CREATE TABLE IF NOT EXISTS story_vault_context (
 -- Set only after the first verified creator account opens the editor in this environment.
 CREATE TABLE IF NOT EXISTS clover_creator_cutover (
   singleton INTEGER PRIMARY KEY CHECK(singleton = 1)
+);
+
+CREATE TABLE IF NOT EXISTS home_layout (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  config TEXT NOT NULL
+);
+
+-- 제작자 임시저장·변경 이력·게시글 관리 상태. 행이 없으면 지금처럼 공개 상태로 본다.
+CREATE TABLE IF NOT EXISTS studio_draft (
+  kind TEXT NOT NULL,
+  target TEXT NOT NULL,
+  data TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (kind, target)
+);
+CREATE TABLE IF NOT EXISTS studio_history (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL,
+  target TEXT NOT NULL,
+  label TEXT NOT NULL,
+  summary TEXT NOT NULL,
+  snapshot TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS studio_history_recent ON studio_history(created_at DESC);
+CREATE TABLE IF NOT EXISTS editorial_post_meta (
+  post_id TEXT PRIMARY KEY,
+  status TEXT NOT NULL DEFAULT 'public' CHECK (status IN ('public', 'private')),
+  pinned INTEGER NOT NULL DEFAULT 0,
+  cover TEXT NOT NULL DEFAULT '',
+  trashed_at TEXT
+);
+CREATE TABLE IF NOT EXISTS studio_meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
 );

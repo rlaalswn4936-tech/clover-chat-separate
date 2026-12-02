@@ -1,24 +1,14 @@
-import { createContext, useContext, useState } from 'react';
+import { useState } from 'react';
+import { ImagePicker } from './ImagePicker';
+import { StudioUploadedArtwork } from './StudioArtworkContext';
 import { bannerAddress } from '../editorial';
 import { defaultArtwork } from '../story';
-import { bundledImage, cloverImages } from '../clover-images';
+import { cloverImages } from '../clover-images';
 
-export const StudioUploadedArtwork = createContext<{ address: string; label: string; folder?: string }[]>([]);
+export { StudioUploadedArtwork };
 
 export function BundledImageSelect({ label = '앱 내 이미지', value, onSelect }: { label?: string; value: string; onSelect: (path: string) => void }) {
-  const uploaded = useContext(StudioUploadedArtwork);
-  const selected = uploaded.some(item => item.address === value.trim()) ? value.trim() : bundledImage(value.trim());
-  const groups = new Map<string | null, typeof uploaded>();
-  for (const item of uploaded) {
-    const key = item.folder ?? null;
-    const group = groups.get(key);
-    if (group) group.push(item); else groups.set(key, [item]);
-  }
-  return <label className="studio-field">{label}<select name="bundled-image" value={selected} onChange={e => { if (e.target.value) onSelect(e.target.value); }}>
-    <option value="" disabled>이미지 선택</option>
-    {cloverImages.map(image => <option key={image.path} value={image.path}>{image.label}</option>)}
-    {[...groups].map(([folder, images]) => <optgroup key={folder ?? ''} label={folder ?? '업로드한 공개용 그림'}>{images.map(image => <option key={image.address} value={image.address}>{image.label}</option>)}</optgroup>)}
-  </select></label>;
+  return <ImagePicker label={label} value={value} onSelect={onSelect} />;
 }
 
 export function StudioImageLibrary({ showCover, onEdit }: { showCover: boolean; onEdit: (section: 'cover' | 'character' | 'editorial' | 'assets') => void }) {
